@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi plataforma</title>
+<meta name="theme-color" content="#1E1E2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi plataforma">
+<link rel="manifest" href="plataforma.webmanifest">
+<link rel="icon" href="icon-plataforma-192.png">
+<link rel="apple-touch-icon" href="icon-plataforma-192.png">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.saludo{font-size:15px;color:var(--sub);margin-top:2px}
+.apps{display:grid;grid-template-columns:1fr;gap:14px;margin-top:24px}
+.app{display:flex;align-items:center;gap:16px;min-height:96px;border-radius:20px;background:var(--mantle);border:2px solid var(--s1);
+  padding:14px 18px;text-align:left;color:inherit;text-decoration:none;width:100%}
+.app:active{transform:scale(.99)}
+.app .ico{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;color:var(--crust)}
+.app b{display:block;font-size:22px}
+.app span{font-size:15px;color:var(--sub)}
+.app .fl{margin-left:auto;font-size:26px;color:var(--sub)}
+.app.prox{opacity:.5;border-style:dashed}
+.menu-ini{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:24px}
+.usu{display:flex;align-items:center;gap:12px;background:var(--mantle);border:2px solid var(--s0);border-radius:16px;padding:12px 14px;width:100%;text-align:left;margin-bottom:10px}
+.usu b{font-size:19px}
+.usu .u{font-family:var(--mono);font-size:15px;color:var(--sub)}
+.usu .bds{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.usu .fl{margin-left:auto;font-size:24px;color:var(--sub)}
+.usu.inactivo{opacity:.5}
+</style>
+</head>
+<body>
+
+<!-- 1 · Usuario -->
+<section class="scr" id="scr-usuario">
+  <div class="marca">Mi plataforma</div>
+  <h1 class="titulo">Entrar</h1>
+  <p class="subt">Escribe tu usuario</p>
+  <form id="form-usuario" autocomplete="on" style="display:flex;flex-direction:column;gap:14px;max-width:420px;width:100%;margin:0 auto">
+    <input class="inp-usuario" id="in-usuario" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="usuario" aria-label="Usuario">
+    <div id="usu-msg" style="min-height:24px;text-align:center;font-size:18px;color:var(--red)"></div>
+    <button class="btn pri" type="submit">Siguiente</button>
+  </form>
+</section>
+
+<!-- 2 · PIN (entrar y cambiar PIN) -->
+<section class="scr" id="scr-pin">
+  <div class="marca">Mi plataforma</div>
+  <h1 class="titulo" id="pin-titulo"></h1>
+  <p class="subt" id="pin-subt"></p>
+  <div class="pin-dots" id="pin-dots"></div>
+  <div class="pin-msg" id="pin-msg"></div>
+  <div class="teclado" id="teclado"></div>
+  <button class="btn lin" id="pin-volver" style="margin-top:18px;min-height:54px;font-size:18px"></button>
+</section>
+
+<!-- 3 · Inicio -->
+<section class="scr" id="scr-inicio">
+  <div class="cab">
+    <div style="min-width:0">
+      <div class="cab-nombre" id="ini-nombre"></div>
+      <div class="saludo" id="ini-saludo"></div>
+    </div>
+  </div>
+  <div class="apps" id="ini-apps"></div>
+  <div class="menu-ini">
+    <button class="btn oculto" id="btn-usuarios">👥 Usuarios</button>
+    <div class="fila">
+      <button class="btn" id="btn-pin">Cambiar PIN</button>
+      <button class="btn lin" id="btn-salir">Salir</button>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Usuarios (solo administradores) -->
+<section class="scr" id="scr-usuarios">
+  <div class="cab" style="margin-bottom:16px">
+    <div class="cab-nombre">Usuarios</div>
+    <button class="btn peq pri" id="usu-nuevo">+ Nuevo</button>
+  </div>
+  <div id="usu-lista"></div>
+  <div style="margin-top:auto;padding-top:16px"><button class="btn" id="usu-volver">Volver</button></div>
+</section>
+
+<div class="capa" id="capa"><div class="caja" id="capa-caja"></div></div>
+
+<script src="comun.js"></script>
+<script>
+var APPS = [
+  { id: 'fichaje', nombre: 'Fichaje', ico: '⏱', color: 'var(--green)', desc: 'Entradas, salidas y horas', url: 'fichaje.html' },
+  { id: 'gastos', nombre: 'Gastos', ico: '€', color: 'var(--peach)', desc: 'Próximamente', url: null }
+];
+var PARAM_APP = new URLSearchParams(location.search).get('app');
+
+function mostrar(id) {
+  ['scr-usuario', 'scr-pin', 'scr-inicio', 'scr-usuarios'].forEach(function (s) { $(s).classList.toggle('on', s === id); });
+  window.scrollTo(0, 0);
+}
+function capa(html) { $('capa-caja').innerHTML = html; $('capa').classList.add('on'); }
+function cerrarCapa() { $('capa').classList.remove('on'); $('capa-caja').innerHTML = ''; }
+function aviso(titulo, texto) {
+  capa('<h2>' + h(titulo) + '</h2><p>' + h(texto) + '</p><button class="btn pri" id="av-ok">Entendido</button>');
+  $('av-ok').onclick = cerrarCapa;
+}
+
+/* ---------- 1 · Usuario ---------- */
+var usuarioEscrito = LS.get('ultimo_usuario', '');
+function pantallaUsuario(msg) {
+  $('in-usuario').value = usuarioEscrito || '';
+  $('usu-msg').textContent = msg || '';
+  mostrar('scr-usuario');
+}
+$('form-usuario').onsubmit = function (ev) {
+  ev.preventDefault();
+  var u = $('in-usuario').value.trim().toLowerCase();
+  if (!u) { $('usu-msg').textContent = 'Escribe tu usuario.'; return; }
+  usuarioEscrito = u; LS.set('ultimo_usuario', u);
+  pinEntrar();
+};
+
+/* ---------- 2 · Teclado de PIN ---------- */
+var PIN = { valor: '', alOk: null };
+function pantallaPin(titulo, subt, volverTxt, alVolver, alOk) {
+  PIN.valor = ''; PIN.alOk = alOk;
+  $('pin-titulo').textContent = titulo; $('pin-subt').textContent = subt;
+  $('pin-msg').textContent = '';
+  $('pin-volver').textContent = volverTxt; $('pin-volver').onclick = alVolver;
+  pintarPin(); mostrar('scr-pin');
+}
+function pintarPin() {
+  var n = Math.max(4, PIN.valor.length), html = '';
+  for (var i = 0; i < n; i++) html += '<span class="' + (i < PIN.valor.length ? 'lleno' : '') + '"></span>';
+  $('pin-dots').innerHTML = html;
+}
+function errorPin(msg) {
+  PIN.valor = ''; pintarPin();
+  $('pin-msg').textContent = msg;
+  var d = $('pin-dots'); d.classList.remove('sacude'); void d.offsetWidth; d.classList.add('sacude');
+}
+(function () {
+  var t = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'bor', '0', 'ok'], html = '';
+  t.forEach(function (k) {
+    if (k === 'bor') html += '<button class="tk-bor" data-k="bor" aria-label="Borrar">⌫</button>';
+    else if (k === 'ok') html += '<button class="tk-ok" data-k="ok">OK</button>';
+    else html += '<button data-k="' + k + '">' + k + '</button>';
+  });
+  $('teclado').innerHTML = html;
+  $('teclado').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var k = b.getAttribute('data-k');
+    $('pin-msg').textContent = '';
+    if (k === 'bor') PIN.valor = PIN.valor.slice(0, -1);
+    else if (k === 'ok') { if (PIN.valor.length >= 4 && PIN.alOk) PIN.alOk(PIN.valor); else $('pin-msg').textContent = 'El PIN tiene de 4 a 6 números.'; return; }
+    else if (PIN.valor.length < 6) PIN.valor += k;
+    pintarPin();
+  });
+})();
+
+function pinEntrar() {
+  pantallaPin('Hola, ' + usuarioEscrito, 'Escribe tu PIN', 'Cambiar de usuario', function () { pantallaUsuario(); }, function (pin) {
+    $('pin-msg').textContent = 'Comprobando…';
+    rpc('app_login', { p_usuario: usuarioEscrito, p_pin: pin }).then(function (r) {
+      if (!r || !r.ok) return errorPin(MENSAJES[(r && r.error) || 'pin_incorrecto']);
+      guardarSesion({ token: r.token, id: r.id, usuario: r.usuario, nombre: r.nombre, apps: r.apps || [],
+        es_admin: !!r.es_admin, pin_temporal: !!r.pin_temporal });
+      if (r.pin_temporal) return pinNuevo(pin, true);
+      despuesDeEntrar();
+    }, function (e) { errorPin(textoError(e)); });
+  });
+}
+// Cambiar PIN: con PIN temporal ya sabemos el actual; si no, se pide primero.
+function pinNuevo(actual, obligatorio) {
+  function paso2(act) {
+    pantallaPin(obligatorio ? 'Elige tu PIN' : 'PIN nuevo', 'De 4 a 6 números que solo sepas tú',
+      obligatorio ? 'Salir' : 'Cancelar', obligatorio ? salir : pantallaInicio, function (nuevo) {
+        if (nuevo === act) return errorPin(MENSAJES.pin_igual);
+        pantallaPin('Repite el PIN', 'Escríbelo otra vez para confirmarlo', 'Volver', function () { paso2(act); }, function (rep) {
+          if (rep !== nuevo) return errorPin('No coincide. Vuelve a intentarlo.');
+          $('pin-msg').textContent = 'Guardando…';
+          rpc('app_cambiar_pin', { p_token: SESION.token, p_actual: act, p_nuevo: nuevo }).then(function (u) {
+            actualizarSesion(u);
+            despuesDeEntrar();
+            aviso('PIN guardado', 'A partir de ahora entra con tu PIN nuevo.');
+          }, function (e) {
+            if (e && e.codigo === 'pin_actual_incorrecto' && !obligatorio) return paso1('El PIN actual no es correcto.');
+            if (e && e.codigo === 'sesion_invalida') return salir();
+            errorPin(textoError(e));
+          });
+        });
+      });
+  }
+  function paso1(msg) {
+    pantallaPin('Cambiar PIN', 'Escribe tu PIN actual', 'Cancelar', pantallaInicio, paso2);
+    if (msg) errorPin(msg);
+  }
+  if (actual) paso2(actual); else paso1();
+}
+function actualizarSesion(u) {
+  if (!u || !SESION) return;
+  guardarSesion({ token: SESION.token, id: u.id, usuario: u.usuario, nombre: u.nombre, apps: u.apps || [],
+    es_admin: !!u.es_admin, pin_temporal: !!u.pin_temporal });
+}
+function despuesDeEntrar() {
+  if (PARAM_APP && (SESION.apps || []).indexOf(PARAM_APP) >= 0) {
+    var app = APPS.filter(function (a) { return a.id === PARAM_APP && a.url; })[0];
+    if (app) { location.replace(app.url); return; }
+  }
+  pantallaInicio();
+}
+function salir() { cerrarSesion(); cerrarCapa(); pantallaUsuario(); }
+
+/* ---------- 3 · Inicio ---------- */
+function pantallaInicio() {
+  if (!SESION) return pantallaUsuario();
+  $('ini-nombre').textContent = SESION.nombre;
+  var hora = +horaDe(Date.now()).slice(0, 2);
+  $('ini-saludo').textContent = (hora < 6 ? 'Buenas noches' : hora < 14 ? 'Buenos días' : hora < 21 ? 'Buenas tardes' : 'Buenas noches') + ' · ' + fLarga(hoy());
+  var mias = APPS.filter(function (a) { return (SESION.apps || []).indexOf(a.id) >= 0; });
+  $('ini-apps').innerHTML = mias.length ? mias.map(function (a) {
+    var dentro = '<div class="ico" style="background:' + a.color + '">' + a.ico + '</div><div><b>' + h(a.nombre) + '</b><span>' + h(a.desc) + '</span></div>';
+    return a.url ? '<a class="app" href="' + a.url + '">' + dentro + '<div class="fl">›</div></a>'
+                 : '<div class="app prox">' + dentro + '</div>';
+  }).join('') : '<div class="vacio">Aún no tienes ninguna app activada.<br>Pídeselo al administrador.</div>';
+  $('btn-usuarios').classList.toggle('oculto', !SESION.es_admin);
+  mostrar('scr-inicio');
+}
+$('btn-pin').onclick = function () { pinNuevo(null, false); };
+$('btn-salir').onclick = function () {
+  capa('<h2>¿Salir?</h2><p>Tendrás que volver a escribir tu usuario y PIN.</p><div class="fila"><button class="btn lin" id="s-no">No</button><button class="btn rojo" id="s-si">Salir</button></div>');
+  $('s-no').onclick = cerrarCapa; $('s-si').onclick = salir;
+};
+
+/* ---------- 4 · Usuarios ---------- */
+var USUARIOS = [];
+$('btn-usuarios').onclick = cargarUsuarios;
+$('usu-volver').onclick = pantallaInicio;
+$('usu-nuevo').onclick = function () { editarUsuario(null); };
+function cargarUsuarios() {
+  mostrar('scr-usuarios');
+  $('usu-lista').innerHTML = '<div class="giro"></div>';
+  rpc('app_usuarios_listar', { p_token: SESION.token }).then(function (l) {
+    USUARIOS = l || [];
+    $('usu-lista').innerHTML = USUARIOS.map(function (u, i) {
+      var bds = (u.apps || []).map(function (a) {
+        var ap = APPS.filter(function (x) { return x.id === a; })[0];
+        return '<span class="bd azul">' + h(ap ? ap.nombre : a) + '</span>';
+      }).join('');
+      if (u.es_admin) bds += '<span class="bd nar">Administrador</span>';
+      if (u.pin_temporal) bds += '<span class="bd amar">PIN temporal</span>';
+      if (!u.activo) bds += '<span class="bd gris">Desactivado</span>';
+      return '<button class="usu' + (u.activo ? '' : ' inactivo') + '" data-i="' + i + '"><div><b>' + h(u.nombre) +
+        '</b> <span class="u">' + h(u.usuario) + '</span><div class="bds">' + bds + '</div></div><div class="fl">›</div></button>';
+    }).join('');
+  }, function (e) { $('usu-lista').innerHTML = '<div class="vacio">' + h(textoError(e)) + '</div>'; });
+}
+$('usu-lista').addEventListener('click', function (ev) {
+  var b = ev.target.closest('.usu'); if (b) editarUsuario(USUARIOS[+b.getAttribute('data-i')]);
+});
+function editarUsuario(u) {
+  var nuevo = !u; u = u || { usuario: '', nombre: '', apps: ['fichaje'], es_admin: false, activo: true };
+  capa('<h2>' + (nuevo ? 'Nuevo usuario' : h(u.nombre)) + '</h2><div class="form">' +
+    '<label>Nombre<input id="eu-nombre" value="' + h(u.nombre) + '" maxlength="40"></label>' +
+    '<label>Usuario (para entrar)<input id="eu-usuario" value="' + h(u.usuario) + '" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="30" style="font-family:var(--mono)"></label>' +
+    '<div class="ayuda">Apps que puede usar:</div>' +
+    APPS.map(function (a) {
+      return '<label class="check"><input type="checkbox" data-app="' + a.id + '"' + ((u.apps || []).indexOf(a.id) >= 0 ? ' checked' : '') + '> ' + h(a.nombre) + '</label>';
+    }).join('') +
+    '<label class="check"><input type="checkbox" id="eu-admin"' + (u.es_admin ? ' checked' : '') + '> Administrador (gestiona usuarios)</label>' +
+    (nuevo ? '' : '<label class="check"><input type="checkbox" id="eu-activo"' + (u.activo ? ' checked' : '') + '> Activo (puede entrar)</label>') +
+    '<label>' + (nuevo ? 'PIN temporal' : 'PIN temporal nuevo (solo si lo ha olvidado)') +
+      '<input id="eu-pin" inputmode="numeric" maxlength="6" placeholder="' + (nuevo ? '4 a 6 números' : 'dejar vacío para no cambiar') + '" style="font-family:var(--mono)">' +
+      '<span class="ayuda">Al entrar con él, la app le pedirá elegir su propio PIN.</span></label>' +
+    '<div class="form-msg" id="eu-msg"></div>' +
+    '<div class="fila"><button class="btn lin" id="eu-no">Cancelar</button><button class="btn pri" id="eu-si">Guardar</button></div></div>');
+  $('eu-no').onclick = cerrarCapa;
+  $('eu-si').onclick = function () {
+    var apps = Array.prototype.filter.call(document.querySelectorAll('[data-app]'), function (c) { return c.checked; })
+      .map(function (c) { return c.getAttribute('data-app'); });
+    var pin = $('eu-pin').value.trim();
+    if (pin && !/^[0-9]{4,6}$/.test(pin)) { $('eu-msg').textContent = MENSAJES.pin_formato; return; }
+    if (nuevo && !pin) { $('eu-msg').textContent = 'Pon un PIN temporal para el usuario nuevo.'; return; }
+    $('eu-si').disabled = true; $('eu-msg').textContent = '';
+    rpc('app_usuario_guardar', { p_token: SESION.token, p_id: nuevo ? null : u.id, p_usuario: $('eu-usuario').value,
+      p_nombre: $('eu-nombre').value, p_apps: apps, p_es_admin: $('eu-admin').checked,
+      p_activo: nuevo ? true : $('eu-activo').checked, p_pin: pin || null }).then(function (r) {
+      if (r && r.id === SESION.id) actualizarSesion(r);
+      cerrarCapa(); cargarUsuarios();
+    }, function (e) { $('eu-si').disabled = false; $('eu-msg').textContent = textoError(e); });
+  };
+}
+
+/* ---------- Arranque ---------- */
+(function () {
+  if (!SESION || !SESION.token) return pantallaUsuario();
+  if (SESION.pin_temporal) { usuarioEscrito = SESION.usuario; cerrarSesion(); return pantallaUsuario(); }
+  despuesDeEntrar();
+  // Comprueba en segundo plano que la sesión sigue siendo válida
+  rpc('app_sesion', { p_token: SESION.token }).then(function (u) {
+    actualizarSesion(u);
+    if ($('scr-inicio').classList.contains('on')) pantallaInicio();
+  }, function (e) {
+    if (e && e.codigo === 'sesion_invalida') { guardarSesion(null); pantallaUsuario(MENSAJES.sesion_invalida); }
+  });
+})();
+</script>
+</body>
+</html>
