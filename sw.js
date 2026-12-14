@@ -1,8 +1,9 @@
 // MI-PLATAFORMA · permite abrir las apps sin conexión.
 // Primero internet (para recibir siempre la última versión); si no hay, la copia guardada.
-var CACHE = 'mi-plataforma-v1';
+var CACHE = 'mi-plataforma-v2';
 var ARCHIVOS = ['./', 'index.html', 'fichaje.html', 'comun.js', 'estilo.css', 'plataforma.webmanifest', 'fichaje.webmanifest',
-  'icon-plataforma-192.png', 'icon-plataforma-512.png', 'icon-fichaje-192.png', 'icon-fichaje-512.png'];
+  'icon-plataforma-192.png', 'icon-plataforma-512.png', 'icon-fichaje-192.png', 'icon-fichaje-512.png',
+  'gastos.html', 'gastos.webmanifest', 'icon-gastos-192.png', 'icon-gastos-512.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCHIVOS); }).then(function () { return self.skipWaiting(); }));
