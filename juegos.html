@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Juegos de idiomas</title>
+<meta name="claude:search" content="Juegos educativos de idiomas para niños pequeños: elige una bandera (catalán, francés, inglés o español), una categoría y uno de ocho juegos con dibujos grandes y la palabra escrita en mayúsculas. Incluye memoria, unir parejas, cuál es, sombras, diferencias, formar palabras, globos y tarjetas, con música clásica de fondo. Tiene límite de tiempo diario ajustable y zona de padres.">
+<style>
+  :root{
+    --bg:#FFF8EE; --ink:#2B2A33; --soft:#7A7486; --card:#FFFFFF;
+    --a:#FFB84C; --b:#6BC5D2; --c:#9ED36A; --d:#F78CA2; --e:#B99CF0; --ok:#4CAF7A; --line:#EFE4D2;
+  }
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;min-width:0}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;overflow:hidden}
+  #app{height:100%;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;min-height:72px}
+  .icon-btn{width:60px;height:60px;border-radius:20px;border:none;background:var(--card);
+    font-size:30px;box-shadow:0 3px 0 var(--line);cursor:pointer;display:grid;place-items:center;position:relative}
+  .icon-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+  .flag-now{font-size:40px}
+  main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:8px 16px 24px;overflow:auto;position:relative}
+  main > *{margin-block:auto}
+  button{font-family:inherit;color:inherit}
+  .grid{display:grid;gap:18px;width:100%;max-width:760px}
+  .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gauto{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .tile{background:var(--card);border:none;border-radius:32px;padding:20px 10px;cursor:pointer;
+    box-shadow:0 6px 0 var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;
+    font-size:clamp(60px,13vw,104px);line-height:1.1;transition:transform .12s}
+  .gauto .tile{font-size:clamp(52px,11vw,80px);padding:18px 8px}
+  .tile:active{transform:translateY(4px);box-shadow:0 2px 0 var(--line)}
+  .tile small{font-size:20px;color:var(--ink);font-weight:800;letter-spacing:.5px}
+  .t-a{background:#FFF1DA}.t-b{background:#E3F5F8}.t-c{background:#EEF8E2}.t-d{background:#FDE7EC}.t-e{background:#EFE8FC}
+  .word{font-weight:900;letter-spacing:2px;font-size:clamp(30px,7vw,54px);line-height:1.1;text-align:center}
+  .play{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%;max-width:760px}
+  .choices{display:grid;gap:18px;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .choice{background:var(--card);border:none;border-radius:28px;aspect-ratio:1;font-size:clamp(54px,14vw,116px);
+    box-shadow:0 6px 0 var(--line);cursor:pointer;transition:transform .15s, background .2s, opacity .2s}
+  .good{background:#DFF5E8!important;transform:scale(1.06)}
+  .miss{opacity:.35}
+  .shake{animation:shake .4s}
+  @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  .dots{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .dot{width:16px;height:16px;border-radius:50%;background:var(--line)}
+  .dot.on{background:var(--ok)}
+  .stage{display:flex;gap:8px;font-size:26px}
+  .stage span{opacity:.25}.stage span.on{opacity:1}
+  .prompt-card{background:var(--card);border-radius:28px;padding:18px 28px;box-shadow:0 6px 0 var(--line);min-width:60%;
+    display:flex;flex-direction:column;align-items:center;gap:6px}
+  .shadow{font-size:clamp(90px,24vw,170px);line-height:1;filter:brightness(0);opacity:.85;transition:filter .5s, opacity .5s}
+  .shadow.reveal{filter:none;opacity:1}
+  /* Memoria */
+  .mem{display:grid;gap:12px;width:100%;max-width:640px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card{aspect-ratio:3/4;border:none;border-radius:22px;cursor:pointer;font-size:clamp(38px,10vw,72px);
+    background:var(--b);box-shadow:0 5px 0 #4AA3B0;transition:background .2s, transform .2s;display:grid;place-items:center;padding:0}
+  .card .f{display:none}
+  .card .b{color:#fff;font-weight:900;font-size:.8em}
+  .card.open,.card.done{transform:scale(1.03)}
+  .card.open{background:var(--card);box-shadow:0 5px 0 var(--line)}
+  .card.done{background:#DFF5E8;box-shadow:0 5px 0 #BFE6CF}
+  .card.open .f,.card.done .f{display:block}
+  .card.open .b,.card.done .b{display:none}
+  /* Une parejas */
+  .match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 22px;width:100%;max-width:640px}
+  .mbtn{border:none;border-radius:22px;background:var(--card);box-shadow:0 5px 0 var(--line);cursor:pointer;min-height:84px;
+    transition:background .2s, transform .15s}
+  .mbtn.pic{font-size:clamp(44px,11vw,64px)}
+  .mbtn.txt{font-weight:900;letter-spacing:1.5px;font-size:clamp(18px,4.6vw,30px);padding:8px 12px}
+  .mbtn.sel{outline:5px solid var(--a);transform:scale(1.04)}
+  .mbtn.m0{background:#FFE3B8}.mbtn.m1{background:#CDEFF4}.mbtn.m2{background:#DDF2C8}.mbtn.m3{background:#FBD3DC}
+  /* Diferencias */
+  .dwrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;width:100%}
+  .dboard{flex:1 1 300px;max-width:380px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+    border-radius:24px;padding:10px;box-shadow:0 5px 0 var(--line);background:var(--card)}
+  .dboard.two{background:#EAF7FA}
+  .dcell{aspect-ratio:1;border:none;background:rgba(255,248,238,.85);border-radius:14px;cursor:pointer;
+    font-size:clamp(26px,7vw,44px);position:relative;padding:0;display:grid;place-items:center}
+  .dcell.found::after{content:"";position:absolute;inset:-2px;border:4px solid var(--ok);border-radius:50%}
+  .wordbar{min-height:78px;display:flex;align-items:center;justify-content:center;gap:14px;background:var(--card);
+    border-radius:24px;padding:8px 22px;box-shadow:0 5px 0 var(--line)}
+  .wordbar .em{font-size:48px}
+  .found-row{font-size:28px;letter-spacing:4px}
+  /* Letras */
+  .slots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .slot{width:clamp(44px,11vw,70px);height:clamp(56px,13vw,84px);border-radius:16px;background:var(--card);
+    border:3px dashed #E2D4BD;display:grid;place-items:center;font-weight:900;font-size:clamp(28px,7vw,46px);color:#E7DCCB}
+  .slot.fill{border-style:solid;border-color:var(--ok);color:var(--ink);background:#DFF5E8}
+  .tiles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:620px}
+  .ltile{width:clamp(56px,13vw,80px);height:clamp(56px,13vw,80px);border:none;border-radius:18px;background:var(--a);
+    box-shadow:0 5px 0 #E39A2E;font-weight:900;font-size:clamp(28px,7vw,44px);cursor:pointer}
+  .ltile.used{visibility:hidden}
+  /* Globos */
+  .arena{position:relative;width:100%;max-width:760px;height:min(58vh,600px);overflow:hidden;border-radius:32px;
+    background:linear-gradient(#DDF3FB,#F4FBFE)}
+  .balloon{position:absolute;bottom:-150px;width:clamp(96px,22vw,130px);aspect-ratio:4/5;border:none;cursor:pointer;
+    border-radius:50% 50% 46% 46%;display:grid;place-items:center;font-size:clamp(46px,11vw,64px);
+    animation:rise linear forwards;box-shadow:inset -10px -12px 0 rgba(0,0,0,.08)}
+  .balloon::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:40px;background:#B9AFA0}
+  @keyframes rise{to{transform:translateY(calc(-1 * min(58vh,600px) - 200px))}}
+  .balloon.pop{animation:popb .3s forwards!important}
+  @keyframes popb{to{transform:scale(1.6);opacity:0}}
+  .balloon.wob{filter:saturate(.4)}
+  /* Tarjetas */
+  .flash{width:min(90%,460px);aspect-ratio:4/5;border:none;border-radius:36px;background:var(--card);box-shadow:0 8px 0 var(--line);
+    cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px}
+  .flash .em{font-size:clamp(110px,30vw,190px);line-height:1}
+  .flash .all{display:grid;gap:8px;font-size:clamp(18px,4.6vw,26px);font-weight:800;text-align:left}
+  .navrow{display:flex;gap:24px}
+  /* Palabra grande: se queda hasta que se toque */
+  .toast{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,248,238,.88);z-index:5;cursor:pointer;border:none;width:100%}
+  .toast > div{background:var(--card);border-radius:32px;padding:22px 34px;box-shadow:0 8px 0 var(--line);text-align:center;position:relative}
+  .toast .em{font-size:110px;line-height:1}
+  .toast .tap{position:absolute;right:-14px;bottom:-18px;font-size:46px;animation:tap 1.2s ease-in-out infinite}
+  @keyframes tap{50%{transform:translateY(-8px)}}
+  /* Finales */
+  .center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+  .big{font-size:120px;line-height:1}
+  .stars{font-size:56px;letter-spacing:6px}
+  .pill{border:none;border-radius:999px;padding:18px 34px;font-size:40px;background:var(--c);box-shadow:0 6px 0 #79B246;cursor:pointer}
+  .pill.alt{background:var(--b);box-shadow:0 6px 0 #4AA3B0}
+  .pop{animation:popin .5s ease}
+  @keyframes popin{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+  /* Padres */
+  .parent{width:100%;max-width:620px;background:var(--card);border-radius:24px;padding:20px 22px;
+    box-shadow:0 4px 0 var(--line);font-size:16px;user-select:text;-webkit-user-select:text}
+  .parent h2{margin:0 0 6px;font-size:22px}
+  .parent .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .parent input[type=range]{flex:1;min-width:140px}
+  .parent button{border:none;border-radius:12px;padding:10px 16px;font-size:15px;background:#F2EBDF;cursor:pointer}
+  .parent .btns{display:flex;gap:8px;flex-wrap:wrap}
+  .parent table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+  .parent td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+  .parent .muted{color:var(--soft);font-size:14px}
+  .parent .home{display:block;text-align:center;background:var(--b);color:#fff;font-weight:800;padding:14px;border-radius:14px;text-decoration:none;margin-top:10px}
+  .holding::after{content:"";position:absolute;inset:-4px;border-radius:24px;border:4px solid var(--a);
+    animation:hold 3s linear forwards;clip-path:inset(0 100% 0 0)}
+  @keyframes hold{to{clip-path:inset(0 0 0 0)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="icon-btn" id="btnBack" aria-label="Atrás">⬅️</button>
+    <span class="flag-now" id="flagNow"></span>
+    <button class="icon-btn" id="btnParent" aria-label="Zona de padres (mantener 3 segundos)">⚙️</button>
+  </header>
+  <main id="view"></main>
+</div>
+
+<script>
+{
+/* =====================================================================
+   CONTENIDO. Para añadir una palabra: copia una línea y cambia emoji y textos.
+   Cada idioma: [palabra sola, palabra con artículo]
+   ===================================================================== */
+const LANGS = {
+  ca:{flag:"🇦🇩", name:"Català",   loc:"ca"},
+  fr:{flag:"🇫🇷", name:"Français", loc:"fr"},
+  en:{flag:"🇬🇧", name:"English",  loc:"en"},
+  es:{flag:"🇨🇱", name:"Español",  loc:"es"}
+};
+
+const CATEGORIES = [
+  {id:"animals", emoji:"🐶", tint:"t-a",
+   name:{ca:"Animals", fr:"Animaux", en:"Animals", es:"Animales"},
+   items:[
+    {e:"🐱", ca:["gat","el gat"], fr:["chat","le chat"], en:["cat","the cat"], es:["gato","el gato"]},
+    {e:"🐶", ca:["gos","el gos"], fr:["chien","le chien"], en:["dog","the dog"], es:["perro","el perro"]},
+    {e:"🐮", ca:["vaca","la vaca"], fr:["vache","la vache"], en:["cow","the cow"], es:["vaca","la vaca"]},
+    {e:"🐷", ca:["porc","el porc"], fr:["cochon","le cochon"], en:["pig","the pig"], es:["chancho","el chancho"]},
+    {e:"🐴", ca:["cavall","el cavall"], fr:["cheval","le cheval"], en:["horse","the horse"], es:["caballo","el caballo"]},
+    {e:"🐦", ca:["ocell","l'ocell"], fr:["oiseau","l'oiseau"], en:["bird","the bird"], es:["pájaro","el pájaro"]},
+    {e:"🐟", ca:["peix","el peix"], fr:["poisson","le poisson"], en:["fish","the fish"], es:["pez","el pez"]},
+    {e:"🐻", ca:["ós","l'ós"], fr:["ours","l'ours"], en:["bear","the bear"], es:["oso","el oso"]}
+   ]},
+  {id:"fruits", emoji:"🍎", tint:"t-d",
+   name:{ca:"Fruites", fr:"Fruits", en:"Fruit", es:"Frutas"},
+   items:[
+    {e:"🍎", ca:["poma","la poma"], fr:["pomme","la pomme"], en:["apple","the apple"], es:["manzana","la manzana"]},
+    {e:"🍌", ca:["plàtan","el plàtan"], fr:["banane","la banane"], en:["banana","the banana"], es:["plátano","el plátano"]},
+    {e:"🍓", ca:["maduixa","la maduixa"], fr:["fraise","la fraise"], en:["strawberry","the strawberry"], es:["frutilla","la frutilla"]},
+    {e:"🍉", ca:["síndria","la síndria"], fr:["pastèque","la pastèque"], en:["watermelon","the watermelon"], es:["sandía","la sandía"]},
+    {e:"🍊", ca:["taronja","la taronja"], fr:["orange","l'orange"], en:["orange","the orange"], es:["naranja","la naranja"]},
+    {e:"🍐", ca:["pera","la pera"], fr:["poire","la poire"], en:["pear","the pear"], es:["pera","la pera"]}
+   ]},
+  {id:"colors", emoji:"🎨", tint:"t-b",
+   name:{ca:"Colors", fr:"Couleurs", en:"Colours", es:"Colores"},
+   items:[
+    {e:"🔴", ca:["vermell","el vermell"], fr:["rouge","le rouge"], en:["red","red"], es:["rojo","el rojo"]},
+    {e:"🔵", ca:["blau","el blau"], fr:["bleu","le bleu"], en:["blue","blue"], es:["azul","el azul"]},
+    {e:"🟢", ca:["verd","el verd"], fr:["vert","le vert"], en:["green","green"], es:["verde","el verde"]},
+    {e:"🟡", ca:["groc","el groc"], fr:["jaune","le jaune"], en:["yellow","yellow"], es:["amarillo","el amarillo"]},
+    {e:"⚫", ca:["negre","el negre"], fr:["noir","le noir"], en:["black","black"], es:["negro","el negro"]},
+    {e:"⚪", ca:["blanc","el blanc"], fr:["blanc","le blanc"], en:["white","white"], es:["blanco","el blanco"]}
+   ]},
+  {id:"snow", emoji:"⛄", tint:"t-c",
+   name:{ca:"La neu", fr:"La neige", en:"Snow", es:"La nieve"},
+   items:[
+    {e:"❄️", ca:["neu","la neu"], fr:["neige","la neige"], en:["snow","the snow"], es:["nieve","la nieve"]},
+    {e:"⛄", ca:["ninot de neu","el ninot de neu"], fr:["bonhomme de neige","le bonhomme de neige"], en:["snowman","the snowman"], es:["mono de nieve","el mono de nieve"]},
+    {e:"🛷", ca:["trineu","el trineu"], fr:["luge","la luge"], en:["sledge","the sledge"], es:["trineo","el trineo"]},
+    {e:"⛷️", ca:["esquiador","l'esquiador"], fr:["skieur","le skieur"], en:["skier","the skier"], es:["esquiador","el esquiador"]},
+    {e:"🧣", ca:["bufanda","la bufanda"], fr:["écharpe","l'écharpe"], en:["scarf","the scarf"], es:["bufanda","la bufanda"]},
+    {e:"⛰️", ca:["muntanya","la muntanya"], fr:["montagne","la montagne"], en:["mountain","the mountain"], es:["montaña","la montaña"]}
+   ]},
+  {id:"body", emoji:"✋", tint:"t-e",
+   name:{ca:"El cos", fr:"Le corps", en:"Body", es:"El cuerpo"},
+   items:[
+    {e:"👁️", ca:["ull","l'ull"], fr:["œil","l'œil"], en:["eye","the eye"], es:["ojo","el ojo"]},
+    {e:"👃", ca:["nas","el nas"], fr:["nez","le nez"], en:["nose","the nose"], es:["nariz","la nariz"]},
+    {e:"👄", ca:["boca","la boca"], fr:["bouche","la bouche"], en:["mouth","the mouth"], es:["boca","la boca"]},
+    {e:"👂", ca:["orella","l'orella"], fr:["oreille","l'oreille"], en:["ear","the ear"], es:["oreja","la oreja"]},
+    {e:"✋", ca:["mà","la mà"], fr:["main","la main"], en:["hand","the hand"], es:["mano","la mano"]},
+    {e:"🦶", ca:["peu","el peu"], fr:["pied","le pied"], en:["foot","the foot"], es:["pie","el pie"]},
+    {e:"🦷", ca:["dent","la dent"], fr:["dent","la dent"], en:["tooth","the tooth"], es:["diente","el diente"]},
+    {e:"🦵", ca:["cama","la cama"], fr:["jambe","la jambe"], en:["leg","the leg"], es:["pierna","la pierna"]}
+   ]},
+  {id:"clothes", emoji:"👕", tint:"t-b",
+   name:{ca:"La roba", fr:"Les vêtements", en:"Clothes", es:"La ropa"},
+   items:[
+    {e:"👕", ca:["samarreta","la samarreta"], fr:["tee-shirt","le tee-shirt"], en:["T-shirt","the T-shirt"], es:["polera","la polera"]},
+    {e:"👖", ca:["pantalons","els pantalons"], fr:["pantalon","le pantalon"], en:["trousers","the trousers"], es:["pantalón","el pantalón"]},
+    {e:"👗", ca:["vestit","el vestit"], fr:["robe","la robe"], en:["dress","the dress"], es:["vestido","el vestido"]},
+    {e:"🧦", ca:["mitjons","els mitjons"], fr:["chaussettes","les chaussettes"], en:["socks","the socks"], es:["calcetines","los calcetines"]},
+    {e:"👟", ca:["bambes","les bambes"], fr:["baskets","les baskets"], en:["trainers","the trainers"], es:["zapatillas","las zapatillas"]},
+    {e:"🧤", ca:["guants","els guants"], fr:["gants","les gants"], en:["gloves","the gloves"], es:["guantes","los guantes"]},
+    {e:"🧢", ca:["gorra","la gorra"], fr:["casquette","la casquette"], en:["cap","the cap"], es:["jockey","el jockey"]},
+    {e:"🧥", ca:["abric","l'abric"], fr:["manteau","le manteau"], en:["coat","the coat"], es:["parka","la parka"]}
+   ]},
+  {id:"numbers", emoji:"🔢", tint:"t-a",
+   name:{ca:"Números", fr:"Nombres", en:"Numbers", es:"Números"},
+   items:[
+    {e:"1️⃣", ca:["un","un"], fr:["un","un"], en:["one","one"], es:["uno","uno"]},
+    {e:"2️⃣", ca:["dos","dos"], fr:["deux","deux"], en:["two","two"], es:["dos","dos"]},
+    {e:"3️⃣", ca:["tres","tres"], fr:["trois","trois"], en:["three","three"], es:["tres","tres"]},
+    {e:"4️⃣", ca:["quatre","quatre"], fr:["quatre","quatre"], en:["four","four"], es:["cuatro","cuatro"]},
+    {e:"5️⃣", ca:["cinc","cinc"], fr:["cinq","cinq"], en:["five","five"], es:["cinco","cinco"]},
+    {e:"6️⃣", ca:["sis","sis"], fr:["six","six"], en:["six","six"], es:["seis","seis"]},
+    {e:"7️⃣", ca:["set","set"], fr:["sept","sept"], en:["seven","seven"], es:["siete","siete"]},
+    {e:"8️⃣", ca:["vuit","vuit"], fr:["huit","huit"], en:["eight","eight"], es:["ocho","ocho"]}
+   ]},
+  {id:"family", emoji:"👪", tint:"t-d",
+   name:{ca:"La família", fr:"La famille", en:"Family", es:"La familia"},
+   items:[
+    {e:"👩", ca:["mama","la mama"], fr:["maman","maman"], en:["mum","mum"], es:["mamá","la mamá"]},
+    {e:"👨", ca:["papa","el papa"], fr:["papa","papa"], en:["dad","dad"], es:["papá","el papá"]},
+    {e:"👵", ca:["àvia","l'àvia"], fr:["mamie","mamie"], en:["grandma","grandma"], es:["abuela","la abuela"]},
+    {e:"👴", ca:["avi","l'avi"], fr:["papi","papi"], en:["grandpa","grandpa"], es:["abuelo","el abuelo"]},
+    {e:"👶", ca:["nadó","el nadó"], fr:["bébé","le bébé"], en:["baby","the baby"], es:["guagua","la guagua"]},
+    {e:"👦", ca:["germà","el germà"], fr:["frère","le frère"], en:["brother","the brother"], es:["hermano","el hermano"]},
+    {e:"👧", ca:["germana","la germana"], fr:["sœur","la sœur"], en:["sister","the sister"], es:["hermana","la hermana"]}
+   ]},
+  {id:"transport", emoji:"🚗", tint:"t-c",
+   name:{ca:"Transports", fr:"Transports", en:"Transport", es:"Transportes"},
+   items:[
+    {e:"🚗", ca:["cotxe","el cotxe"], fr:["voiture","la voiture"], en:["car","the car"], es:["auto","el auto"]},
+    {e:"🚌", ca:["autobús","l'autobús"], fr:["bus","le bus"], en:["bus","the bus"], es:["micro","la micro"]},
+    {e:"🚲", ca:["bicicleta","la bicicleta"], fr:["vélo","le vélo"], en:["bike","the bike"], es:["bicicleta","la bicicleta"]},
+    {e:"✈️", ca:["avió","l'avió"], fr:["avion","l'avion"], en:["plane","the plane"], es:["avión","el avión"]},
+    {e:"🚂", ca:["tren","el tren"], fr:["train","le train"], en:["train","the train"], es:["tren","el tren"]},
+    {e:"🚁", ca:["helicòpter","l'helicòpter"], fr:["hélicoptère","l'hélicoptère"], en:["helicopter","the helicopter"], es:["helicóptero","el helicóptero"]},
+    {e:"⛵", ca:["vaixell","el vaixell"], fr:["bateau","le bateau"], en:["boat","the boat"], es:["barco","el barco"]},
+    {e:"🚠", ca:["telefèric","el telefèric"], fr:["téléphérique","le téléphérique"], en:["cable car","the cable car"], es:["teleférico","el teleférico"]}
+   ]},
+  {id:"food", emoji:"🍕", tint:"t-a",
+   name:{ca:"El menjar", fr:"À manger", en:"Food", es:"La comida"},
+   items:[
+    {e:"🍞", ca:["pa","el pa"], fr:["pain","le pain"], en:["bread","the bread"], es:["pan","el pan"]},
+    {e:"🧀", ca:["formatge","el formatge"], fr:["fromage","le fromage"], en:["cheese","the cheese"], es:["queso","el queso"]},
+    {e:"🥛", ca:["llet","la llet"], fr:["lait","le lait"], en:["milk","the milk"], es:["leche","la leche"]},
+    {e:"🍕", ca:["pizza","la pizza"], fr:["pizza","la pizza"], en:["pizza","the pizza"], es:["pizza","la pizza"]},
+    {e:"🥚", ca:["ou","l'ou"], fr:["œuf","l'œuf"], en:["egg","the egg"], es:["huevo","el huevo"]},
+    {e:"🍪", ca:["galeta","la galeta"], fr:["biscuit","le biscuit"], en:["biscuit","the biscuit"], es:["galleta","la galleta"]},
+    {e:"💧", ca:["aigua","l'aigua"], fr:["eau","l'eau"], en:["water","the water"], es:["agua","el agua"]},
+    {e:"🍦", ca:["gelat","el gelat"], fr:["glace","la glace"], en:["ice cream","the ice cream"], es:["helado","el helado"]}
+   ]}
+];
+
+/* Música de fondo: grabaciones libres de Wikimedia Commons (se reproducen en GitHub Pages) */
+const TRACKS = [
+  {t:"Mozart · 12 variaciones sobre «Ah, vous dirai-je, maman» (Estrellita)", by:"Stefano Ligoratti, piano · CC BY 3.0",
+   src:["https://upload.wikimedia.org/wikipedia/commons/a/af/Mozart_-_12_Variations_K._265_-_Stefano_Ligoratti.mp3"]},
+  {t:"Mozart · Pequeña serenata nocturna, 1.er movimiento", by:"Advent Chamber Orchestra · CC BY-SA 2.0",
+   src:["https://upload.wikimedia.org/wikipedia/commons/transcoded/2/24/Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg/Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg.mp3",
+        "https://upload.wikimedia.org/wikipedia/commons/2/24/Mozart_-_Eine_kleine_Nachtmusik_-_1._Allegro.ogg"]},
+  {t:"Beethoven · Para Elisa", by:"Jason M. C. Han, piano · CC BY-SA 4.0",
+   src:["https://upload.wikimedia.org/wikipedia/commons/transcoded/1/15/For_Elise_%28F%C3%BCr_Elise%29_Beethoven_JMC_Han.ogg/For_Elise_%28F%C3%BCr_Elise%29_Beethoven_JMC_Han.ogg.mp3",
+        "https://upload.wikimedia.org/wikipedia/commons/1/15/For_Elise_%28F%C3%BCr_Elise%29_Beethoven_JMC_Han.ogg"]}
+];
+
+/* Juegos: icono, color y función */
+const GAMES = [
+  {id:"memory",  name:"Memoria",            icon:"🃏", tint:"t-b", fn:()=>gameMemory},
+  {id:"diff",    name:"Diferencias",        icon:"🔍", tint:"t-c", fn:()=>gameDiff},
+  {id:"match",   name:"Une dibujo y palabra",icon:"🔗", tint:"t-a", fn:()=>gameMatch},
+  {id:"which",   name:"¿Cuál es?",          icon:"👀", tint:"t-d", fn:()=>gameWhich},
+  {id:"shadow",  name:"Sombras",            icon:"🌑", tint:"t-e", fn:()=>gameShadow},
+  {id:"letters", name:"Forma la palabra",   icon:"🔤", tint:"t-c", fn:()=>gameLetters},
+  {id:"balloons",name:"Globos",             icon:"🎈", tint:"t-d", fn:()=>gameBalloons},
+  {id:"cards",   name:"Tarjetas",           icon:"📖", tint:"t-a", fn:()=>gameCards}
+];
+
+/* ===================== Estado ===================== */
+const KEY = "miPlataforma.juegos.v1";
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`; };
+function load(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+  s = s || {};
+  s.limitMin = s.limitMin || 15;
+  if(s.ver !== 2){ s.rounds = Math.max(s.rounds || s.roundsListen || 0, 10); s.ver = 2; }
+  if(s.upper === undefined) s.upper = true;
+  if(s.music === undefined) s.music = true;
+  if(s.vol === undefined) s.vol = 0.35;
+  if(s.day !== localDay()){ s.day = localDay(); s.usedSec = 0; s.extraMin = 0; }
+  s.extraMin = s.extraMin || 0;
+  s.stats = s.stats || {};
+  return s;
+}
+let S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+
+let lang = null, cat = null;
+const nav = [];
+let gen = 0;
+let timers = [];
+
+const fmt = s => S.upper ? s.toLocaleUpperCase(LANGS[lang||"es"].loc) : s;
+const word = (it,l=lang) => fmt(it[l][0]);
+const withA = (it,l=lang) => fmt(it[l][1]);
+
+/* ===================== Tiempo diario ===================== */
+let playing = false;
+const allowedSec = () => (S.limitMin + S.extraMin) * 60;
+const timeLeft = () => S.usedSec < allowedSec();
+setInterval(()=>{
+  if(S.day !== localDay()){ S.day = localDay(); S.usedSec = 0; S.extraMin = 0; save(); }
+  if(playing && document.visibilityState === "visible"){
+    S.usedSec++; if(S.usedSec % 5 === 0) save();
+    if(!timeLeft()){ save(); stopAll(); showBye(); }
+  }
+}, 1000);
+
+function stat(it, ok){
+  const k = `${lang}:${it[lang][0]}`;
+  const r = S.stats[k] || {ok:0, ko:0, e:it.e};
+  ok ? r.ok++ : r.ko++; S.stats[k] = r; save();
+}
+
+/* ===================== Música ===================== */
+const music = {idx:0, cur:null, all:new Set(), wanted:false, fails:0};
+function fade(a, to, ms, done){
+  const from = a.volume, steps = Math.max(1, Math.round(ms/50)); let i = 0;
+  const t = setInterval(()=>{ i++; try{ a.volume = Math.min(1, Math.max(0, from + (to-from)*i/steps)); }catch(e){}
+    if(i >= steps){ clearInterval(t); done && done(); } }, 50);
+}
+function playTrack(i, fadeIn){
+  const tr = TRACKS[i % TRACKS.length];
+  const a = new Audio(); let si = 0;
+  a.preload = "auto";
+  a.volume = fadeIn ? 0 : S.vol;
+  a.onerror = () => {
+    si++;
+    if(si < tr.src.length){ a.src = tr.src[si]; if(music.wanted) a.play().catch(()=>{}); return; }
+    music.all.delete(a);
+    music.fails++;
+    if(music.fails < TRACKS.length * 2 && music.wanted && music.cur === a) nextTrack(false);
+  };
+  a.onplaying = () => { music.fails = 0; };
+  a.ontimeupdate = () => {
+    if(!a._handed && a.duration && isFinite(a.duration) && a.duration - a.currentTime < 3){
+      a._handed = true; nextTrack(true);
+      fade(a, 0, 2500, ()=>{ a.pause(); music.all.delete(a); });
+    }
+  };
+  a.onended = () => { music.all.delete(a); if(!a._handed){ a._handed = true; nextTrack(false); } };
+  a.src = tr.src[0];
+  music.cur = a; music.all.add(a);
+  if(music.wanted) a.play().catch(()=>{});
+  if(fadeIn) fade(a, S.vol, 2500);
+}
+function nextTrack(fadeIn){ music.idx = (music.idx + 1) % TRACKS.length; playTrack(music.idx, fadeIn); }
+function musicStart(){
+  if(!S.music || !timeLeft()) return;
+  music.wanted = true;
+  if(music.cur){ if(music.cur.paused) music.cur.play().catch(()=>{}); return; }
+  music.idx = Math.floor(Math.random()*TRACKS.length);
+  playTrack(music.idx, false);
+}
+function musicPause(){ music.all.forEach(a=>a.pause()); }
+function musicStop(){ music.wanted = false; musicPause(); }
+function musicVolume(v){ S.vol = v; music.all.forEach(a=>{ if(!a._handed) a.volume = v; }); }
+/* El navegador solo deja empezar la música después de un toque */
+document.addEventListener("click", () => { if(S.music && timeLeft()) musicStart(); }, true);
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden") musicPause();
+  else if(music.wanted && S.music && timeLeft() && music.cur) music.cur.play().catch(()=>{});
+});
+
+/* ===================== Utilidades ===================== */
+const view = document.getElementById("view");
+const btnBack = document.getElementById("btnBack");
+const $ = h => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pickOne = a => a[Math.floor(Math.random()*a.length)];
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+function updateBack(){ btnBack.style.visibility = nav.length > 1 ? "visible" : "hidden"; }
+function stopAll(){ playing = false; gen++; timers.forEach(clearInterval); timers = []; }
+function go(fn){ nav.push(fn); stopAll(); updateBack(); fn(); }
+function back(){
+  if(nav.length > 1){ nav.pop(); stopAll(); updateBack(); nav[nav.length-1](); }
+}
+btnBack.onclick = back;
+function setFlag(){ document.getElementById("flagNow").textContent = lang ? LANGS[lang].flag : ""; }
+function shakeEl(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+/* Palabra grande: se queda hasta que el niño la toque */
+function showWord(it){
+  return new Promise(res=>{
+    const t = $(`<button class="toast" aria-label="Seguir"><div class="pop"><div class="em">${it.e}</div><div class="word">${withA(it)}</div><span class="tap">👆</span></div></button>`);
+    t.onclick = e => { e.stopPropagation(); t.remove(); res(); };
+    view.appendChild(t);
+  });
+}
+function dotsRow(n){ const d = $(`<div class="dots"></div>`); for(let i=0;i<n;i++) d.appendChild($(`<span class="dot"></span>`)); return d; }
+function stageRow(n){ const d = $(`<div class="stage"></div>`); for(let i=0;i<n;i++) d.appendChild($(`<span>⭐</span>`)); return d; }
+
+/* ===================== Pantallas ===================== */
+function screenLangs(){
+  lang = null; setFlag();
+  if(!timeLeft()) return showBye();
+  view.innerHTML = "";
+  const g = $(`<div class="grid g2"></div>`);
+  const tints = ["t-a","t-b","t-c","t-d"];
+  Object.entries(LANGS).forEach(([k,L],i)=>{
+    const b = $(`<button class="tile ${tints[i]}">${L.flag}<small>${L.name}</small></button>`);
+    b.onclick = () => { lang = k; setFlag(); go(screenCats); };
+    g.appendChild(b);
+  });
+  view.appendChild(g);
+}
+
+function screenCats(){
+  if(!timeLeft()) return showBye();
+  view.innerHTML = "";
+  const g = $(`<div class="grid gauto"></div>`);
+  CATEGORIES.forEach(c=>{
+    const b = $(`<button class="tile ${c.tint}">${c.emoji}<small>${fmt(c.name[lang])}</small></button>`);
+    b.onclick = () => { cat = c; go(screenGames); };
+    g.appendChild(b);
+  });
+  view.appendChild(g);
+}
+
+function screenGames(){
+  if(!timeLeft()) return showBye();
+  view.innerHTML = "";
+  const g = $(`<div class="grid gauto"></div>`);
+  GAMES.forEach(G=>{
+    const b = $(`<button class="tile ${G.tint}" aria-label="${G.name}" data-game="${G.id}">${G.icon}</button>`);
+    b.onclick = () => go(G.fn());
+    g.appendChild(b);
+  });
+  view.appendChild(g);
+}
+
+function startGame(){ if(!timeLeft()){ showBye(); return null; } playing = true; view.innerHTML = ""; return gen; }
+
+/* ---------- 1. Memoria: 3 tableros (4, 6 y 6 parejas) ---------- */
+function gameMemory(){
+  const my = startGame(); if(my === null) return;
+  const boards = [4,6,6]; let b = 0, tries = 0, pairsTotal = 0;
+  const wrap = $(`<div class="play"></div>`);
+  const st = stageRow(boards.length);
+  const g = $(`<div class="mem"></div>`);
+  wrap.append(st, g); view.appendChild(wrap);
+  const board = () => {
+    if(my !== gen) return;
+    [...st.children].forEach((s,i)=>s.classList.toggle("on", i < b));
+    const n = Math.min(boards[b], cat.items.length);
+    pairsTotal += n;
+    const pairs = shuffle(cat.items).slice(0,n);
+    const deck = shuffle([...pairs, ...pairs]);
+    let open = [], done = 0, busy = false;
+    g.innerHTML = "";
+    deck.forEach(it=>{
+      const c = $(`<button class="card"><span class="f">${it.e}</span><span class="b">?</span></button>`);
+      c.onclick = async () => {
+        if(busy || my !== gen || c.classList.contains("open") || c.classList.contains("done")) return;
+        c.classList.add("open"); open.push({c,it});
+        if(open.length === 2){
+          busy = true; tries++;
+          const [x,y] = open; open = [];
+          await sleep(800); if(my !== gen) return;
+          if(x.it === y.it){
+            x.c.classList.replace("open","done"); y.c.classList.replace("open","done");
+            stat(x.it, true); done++;
+            await showWord(x.it); if(my !== gen) return;
+            if(done === n){
+              b++;
+              if(b >= boards.length){ const extra = tries - pairsTotal; return finish(extra <= 6 ? 3 : extra <= 14 ? 2 : 1, gameMemory); }
+              await sleep(300); return board();
+            }
+          }else{
+            x.c.classList.remove("open"); y.c.classList.remove("open");
+          }
+          busy = false;
+        }
+      };
+      g.appendChild(c);
+    });
+  };
+  board();
+}
+
+/* ---------- 2. Diferencias: 3 etapas (3, 4 y 5 diferencias) ---------- */
+function gameDiff(){
+  const my = startGame(); if(my === null) return;
+  const stages = [3,4,5]; let s = 0, wrong = 0;
+  const wrap = $(`<div class="play"></div>`);
+  const st = stageRow(stages.length);
+  const bar = $(`<div class="wordbar"><span class="found-row"></span></div>`);
+  const dw = $(`<div class="dwrap"></div>`);
+  wrap.append(st, bar, dw); view.appendChild(wrap);
+  const stage = () => {
+    if(my !== gen) return;
+    [...st.children].forEach((x,i)=>x.classList.toggle("on", i < s));
+    const n = stages[s], cells = 12;
+    const A = Array.from({length:cells}, ()=>pickOne(cat.items));
+    const B = A.slice();
+    const changed = shuffle([...Array(cells).keys()]).slice(0,n);
+    changed.forEach(i=>{
+      if(Math.random() < .7){ B[i] = pickOne(cat.items.filter(x=>x!==A[i])); }
+      else B[i] = null;     // falta un dibujo
+    });
+    const found = new Set();
+    const row = () => { bar.innerHTML = `<span class="found-row">${"🟢".repeat(found.size)}${"⚪".repeat(n-found.size)}</span>`; };
+    row();
+    dw.innerHTML = "";
+    const b1 = $(`<div class="dboard"></div>`), b2 = $(`<div class="dboard two"></div>`);
+    const c1 = [], c2 = [];
+    for(let i=0;i<cells;i++){
+      const x = $(`<button class="dcell">${A[i] ? A[i].e : ""}</button>`);
+      const y = $(`<button class="dcell">${B[i] ? B[i].e : ""}</button>`);
+      c1.push(x); c2.push(y); b1.appendChild(x); b2.appendChild(y);
+      const tapped = async el => {
+        if(my !== gen || found.has(i) && changed.includes(i)) return;
+        if(changed.includes(i)){
+          found.add(i); x.classList.add("found"); y.classList.add("found");
+          const it = B[i] || A[i];
+          bar.innerHTML = `<span class="em">${it.e}</span><span class="word">${withA(it)}</span>`;
+          stat(it, true);
+          if(found.size === n){
+            await sleep(1200); if(my !== gen) return;
+            s++;
+            if(s >= stages.length) return finish(wrong <= 2 ? 3 : wrong <= 6 ? 2 : 1, gameDiff);
+            stage();
+          }else{
+            await sleep(1600); if(my === gen && found.size < n) row();
+          }
+        }else{ wrong++; shakeEl(el); }
+      };
+      x.onclick = () => tapped(x); y.onclick = () => tapped(y);
+    }
+    dw.append(b1, b2);
+  };
+  stage();
+}
+
+/* ---------- 3. Une parejas: 3 rondas de 4 ---------- */
+function gameMatch(){
+  const my = startGame(); if(my === null) return;
+  const rounds = 3; let r = 0, errors = 0;
+  const wrap = $(`<div class="play"></div>`);
+  const st = stageRow(rounds);
+  const g = $(`<div class="match"></div>`);
+  wrap.append(st, g); view.appendChild(wrap);
+  const round = () => {
+    if(my !== gen) return;
+    [...st.children].forEach((x,i)=>x.classList.toggle("on", i < r));
+    const set = shuffle(cat.items).slice(0,4);
+    const left = shuffle(set), right = shuffle(set);
+    let sel = null, done = 0;
+    g.innerHTML = "";
+    const all = [];
+    for(let i=0;i<4;i++){
+      const p = $(`<button class="mbtn pic">${left[i].e}</button>`); p._it = left[i]; p._k = "pic";
+      const t = $(`<button class="mbtn txt">${word(right[i])}</button>`); t._it = right[i]; t._k = "txt";
+      all.push(p,t); g.append(p,t);
+    }
+    all.forEach(b => b.onclick = async () => {
+      if(my !== gen || b.disabled) return;
+      if(!sel || sel._k === b._k){ all.forEach(x=>x.classList.remove("sel")); sel = b; b.classList.add("sel"); return; }
+      const a = sel; sel = null; all.forEach(x=>x.classList.remove("sel"));
+      if(a._it === b._it){
+        a.classList.add("m"+done); b.classList.add("m"+done); a.disabled = b.disabled = true;
+        stat(a._it, true); done++;
+        if(done === 4){
+          await sleep(700); if(my !== gen) return;
+          r++;
+          if(r >= rounds) return finish(errors <= 1 ? 3 : errors <= 5 ? 2 : 1, gameMatch);
+          round();
+        }
+      }else{
+        errors++; stat(a._k === "txt" ? a._it : b._it, false); shakeEl(a); shakeEl(b);
+      }
+    });
+  };
+  round();
+}
+
+/* ---------- Base para "¿Cuál es?" y "Sombras" ---------- */
+function roundsGame(kind, self){
+  const my = startGame(); if(my === null) return;
+  const total = S.rounds;
+  let order = shuffle(cat.items);
+  let round = 0, firstTry = 0;
+  const wrap = $(`<div class="play"></div>`);
+  const dots = dotsRow(total);
+  const top = $(`<div class="prompt-card"></div>`);
+  const box = $(`<div class="choices"></div>`);
+  wrap.append(dots, top, box); view.appendChild(wrap);
+
+  const next = () => {
+    if(my !== gen) return;
+    if(round >= total) return finish(Math.max(1, Math.round(firstTry/total*3)), self);
+    if(round > 0 && round % order.length === 0) order = shuffle(cat.items);
+    const target = order[round % order.length];
+    const opts = shuffle([target, ...shuffle(cat.items.filter(i=>i!==target)).slice(0,2)]);
+    let missed = false, locked = false;
+    top.innerHTML = kind === "which"
+      ? `<div class="word">${withA(target)}</div>`
+      : `<div class="shadow">${target.e}</div><div class="word" style="visibility:hidden">${withA(target)}</div>`;
+    box.innerHTML = "";
+    opts.forEach(it=>{
+      const b = $(`<button class="choice">${it.e}</button>`);
+      b.onclick = async () => {
+        if(locked || my !== gen || b.classList.contains("miss")) return;
+        if(it === target){
+          locked = true; b.classList.add("good");
+          if(!missed) firstTry++;
+          stat(target, !missed);
+          dots.children[round].classList.add("on");
+          if(kind === "shadow"){
+            top.querySelector(".shadow").classList.add("reveal");
+            top.querySelector(".word").style.visibility = "visible";
+            await sleep(500); if(my !== gen) return;
+            await showWord(target);
+          }else{
+            await sleep(700);
+          }
+          if(my !== gen) return;
+          round++; next();
+        }else{
+          missed = true; b.classList.add("miss"); shakeEl(b);
+        }
+      };
+      box.appendChild(b);
+    });
+  };
+  next();
+}
+function gameWhich(){ roundsGame("which", gameWhich); }
+function gameShadow(){ roundsGame("shadow", gameShadow); }
+
+/* ---------- Forma la palabra: 5 palabras ---------- */
+function gameLetters(){
+  const my = startGame(); if(my === null) return;
+  let pool = cat.items.filter(it => /^[^\s']{2,7}$/.test(it[lang][0]));
+  if(pool.length < 3) pool = cat.items.filter(it => !/\s/.test(it[lang][0]));
+  const words = shuffle(pool).slice(0, Math.min(5, pool.length));
+  let idx = 0, errors = 0;
+  const wrap = $(`<div class="play"></div>`);
+  const dots = dotsRow(words.length);
+  const pic = $(`<div class="big"></div>`);
+  const slots = $(`<div class="slots"></div>`);
+  const tiles = $(`<div class="tiles"></div>`);
+  wrap.append(dots, pic, slots, tiles); view.appendChild(wrap);
+
+  const next = () => {
+    if(my !== gen) return;
+    if(idx >= words.length) return finish(errors <= 2 ? 3 : errors <= 7 ? 2 : 1, gameLetters);
+    const it = words[idx];
+    const letters = [...word(it)];
+    let pos = 0;
+    pic.textContent = it.e;
+    slots.innerHTML = letters.map(ch=>`<div class="slot">${ch}</div>`).join("");
+    tiles.innerHTML = "";
+    shuffle(letters).forEach(ch=>{
+      const t = $(`<button class="ltile">${ch}</button>`);
+      t.onclick = async () => {
+        if(my !== gen || t.classList.contains("used") || pos >= letters.length) return;
+        if(ch === letters[pos]){
+          t.classList.add("used");
+          slots.children[pos].classList.add("fill"); pos++;
+          if(pos === letters.length){
+            stat(it, true); dots.children[idx].classList.add("on");
+            await showWord(it); if(my !== gen) return;
+            idx++; next();
+          }
+        }else{ errors++; shakeEl(t); }
+      };
+      tiles.appendChild(t);
+    });
+  };
+  next();
+}
+
+/* ---------- Globos: 3 etapas de 5 globos ---------- */
+function gameBalloons(){
+  const my = startGame(); if(my === null) return;
+  const stages = 3, goal = 5; let s = 0, errors = 0;
+  const targets = shuffle(cat.items).slice(0, stages);
+  const colors = ["#FFB84C","#6BC5D2","#9ED36A","#F78CA2","#B99CF0"];
+  const wrap = $(`<div class="play"></div>`);
+  const st = stageRow(stages);
+  const top = $(`<div class="prompt-card" style="flex-direction:row;gap:16px;padding:10px 22px"></div>`);
+  const dots = dotsRow(goal);
+  const arena = $(`<div class="arena"></div>`);
+  wrap.append(st, top, dots, arena); view.appendChild(wrap);
+  let target = null, hits = 0, spawnT = null;
+
+  const spawn = () => {
+    if(my !== gen || !target || arena.children.length >= 6) return;
+    const it = Math.random() < .45 ? target : pickOne(cat.items);
+    const b = $(`<button class="balloon">${it.e}</button>`);
+    b.style.left = (5 + Math.random()*70) + "%";
+    b.style.background = pickOne(colors);
+    b.style.animationDuration = (7 + Math.random()*3) + "s";
+    b.onanimationend = e => { if(e.animationName === "rise" || e.animationName === "popb") b.remove(); };
+    b.onclick = async () => {
+      if(my !== gen || b.classList.contains("pop") || hits >= goal) return;
+      if(it === target){
+        b.classList.add("pop"); dots.children[hits].classList.add("on"); hits++;
+        if(hits === goal){
+          clearInterval(spawnT); stat(target, true);
+          await sleep(500); if(my !== gen) return;
+          arena.innerHTML = "";
+          await showWord(target); if(my !== gen) return;
+          s++;
+          if(s >= stages) return finish(errors === 0 ? 3 : errors <= 4 ? 2 : 1, gameBalloons);
+          stage();
+        }
+      }else{ errors++; b.classList.add("wob"); shakeEl(top); }
+    };
+    arena.appendChild(b);
+  };
+  const stage = () => {
+    [...st.children].forEach((x,i)=>x.classList.toggle("on", i < s));
+    target = targets[s % targets.length]; hits = 0;
+    [...dots.children].forEach(d=>d.classList.remove("on"));
+    top.innerHTML = `<span style="font-size:56px">${target.e}</span><span class="word">${withA(target)}</span>`;
+    spawnT = setInterval(spawn, 1100); timers.push(spawnT);
+    spawn();
+  };
+  stage();
+}
+
+/* ---------- Tarjetas (para mirar juntos) ---------- */
+function gameCards(){
+  const my = startGame(); if(my === null) return;
+  const items = cat.items; let i = 0, flipped = false;
+  const wrap = $(`<div class="play"></div>`);
+  const card = $(`<button class="flash"></button>`);
+  const nav2 = $(`<div class="navrow"><button class="pill alt" id="cPrev">⬅️</button><button class="pill" id="cNext">➡️</button></div>`);
+  wrap.append(card, nav2); view.appendChild(wrap);
+  const draw = () => {
+    const it = items[i];
+    card.innerHTML = flipped
+      ? `<div class="em" style="font-size:90px">${it.e}</div><div class="all">${Object.keys(LANGS).map(l=>`<div>${LANGS[l].flag} ${fmt(it[l][1])}</div>`).join("")}</div>`
+      : `<div class="em">${it.e}</div><div class="word">${withA(it)}</div>`;
+  };
+  card.onclick = () => { if(my === gen){ flipped = !flipped; draw(); } };
+  nav2.querySelector("#cPrev").onclick = () => { i = (i - 1 + items.length) % items.length; flipped = false; draw(); };
+  nav2.querySelector("#cNext").onclick = () => { i = (i + 1) % items.length; flipped = false; draw(); };
+  draw();
+}
+
+/* ---------- Final de juego ---------- */
+function finish(stars, again){
+  stopAll(); save();
+  view.innerHTML = "";
+  const el = $(`<div class="center pop">
+    <div class="stars">${"⭐".repeat(stars)}${"☆".repeat(3-stars)}</div>
+    <div class="big">${cat.emoji}</div>
+    <div style="display:flex;gap:16px">
+      <button class="pill" id="bAgain" aria-label="Otra vez">🔁</button>
+      <button class="pill alt" id="bHome" aria-label="Juegos">🏠</button>
+    </div></div>`);
+  view.appendChild(el);
+  el.querySelector("#bAgain").onclick = () => { nav.pop(); go(again); };
+  el.querySelector("#bHome").onclick = () => back();
+}
+
+/* ---------- Se acabó el tiempo ---------- */
+function showBye(){
+  stopAll(); musicStop();
+  btnBack.style.visibility = "hidden";
+  view.innerHTML = "";
+  view.appendChild($(`<div class="center pop"><div class="big">🌙</div><div class="big" style="font-size:80px">👋😊</div></div>`));
+}
+
+/* ===================== Zona de padres (mantener ⚙️ 3 s) ===================== */
+const bp = document.getElementById("btnParent");
+let holdT = null;
+bp.addEventListener("pointerdown", e => { e.preventDefault(); bp.classList.add("holding"); holdT = setTimeout(()=>{ bp.classList.remove("holding"); openParentNav(); }, 3000); });
+["pointerup","pointerleave","pointercancel"].forEach(ev=>bp.addEventListener(ev, ()=>{ clearTimeout(holdT); bp.classList.remove("holding"); }));
+function openParentNav(){ if(nav[nav.length-1] === openParent) openParent(); else go(openParent); }
+
+function openParent(){
+  stopAll(); updateBack();
+  const used = Math.floor(S.usedSec/60);
+  const rows = Object.entries(S.stats)
+    .map(([k,v])=>({l:k.split(":")[0], w:k.split(":").slice(1).join(":"), ...v}))
+    .sort((a,b)=> (b.ko - b.ok) - (a.ko - a.ok))
+    .slice(0, 40)
+    .map(r=>`<tr><td>${LANGS[r.l]?.flag||""}</td><td>${r.e||""} ${r.w}</td><td>✅ ${r.ok}</td><td>🔁 ${r.ko}</td></tr>`).join("");
+  view.innerHTML = "";
+  const el = $(`<div class="parent">
+    <h2>Zona de padres</h2>
+    <div class="muted">Hoy lleva <b>${used} min</b> de <b>${S.limitMin + S.extraMin} min</b>${S.extraMin ? ` (incluye ${S.extraMin} min extra de hoy)` : ""}.</div>
+    <div class="row"><span>Límite diario</span><input id="pLim" type="range" min="5" max="120" step="5" value="${S.limitMin}"><b id="pLimV">${S.limitMin} min</b></div>
+    <div class="row"><span>Tiempo extra solo hoy<br><span class="muted">Para un viaje, por ejemplo</span></span>
+      <div class="btns"><button data-x="15">+15 min</button><button data-x="30">+30 min</button><button data-x="60">+60 min</button>${S.extraMin ? `<button data-x="0">Quitar extra</button>` : ""}</div></div>
+    <div class="row"><span>Reiniciar el tiempo de hoy</span><button id="pReset">Reiniciar</button></div>
+    <div class="row"><span>Música de fondo</span><input id="pMus" type="checkbox" ${S.music ? "checked" : ""} style="width:26px;height:26px"></div>
+    <div class="row"><span>Volumen de la música</span><input id="pVol" type="range" min="0.05" max="1" step="0.05" value="${S.vol}"></div>
+    <div class="row"><span>Rondas (¿Cuál es? y Sombras)</span><input id="pRnd" type="range" min="6" max="16" value="${S.rounds}"><b id="pRndV">${S.rounds}</b></div>
+    <div class="row"><span>Palabras en MAYÚSCULAS</span><input id="pUp" type="checkbox" ${S.upper ? "checked" : ""} style="width:26px;height:26px"></div>
+    <div style="padding-top:12px"><b>Palabras</b> <span class="muted">(primero las que más le cuestan)</span>
+      <table>${rows || `<tr><td class="muted">Aún no hay datos.</td></tr>`}</table>
+      ${rows ? `<button id="pClear" style="margin-top:10px">Borrar estadísticas</button>` : ""}
+    </div>
+    <div style="padding-top:14px" class="muted"><b>Música</b> (Wikimedia Commons):<br>${TRACKS.map(t=>`${t.t} — ${t.by}`).join("<br>")}</div>
+    <div style="padding-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button id="pExit" style="background:var(--c)">Volver al juego</button>
+    </div>
+    <a class="home" href="index.html">🏠 Ir a Mi plataforma</a>
+  </div>`);
+  view.appendChild(el);
+  const lim = el.querySelector("#pLim"), rnd = el.querySelector("#pRnd");
+  lim.oninput = () => { S.limitMin = +lim.value; el.querySelector("#pLimV").textContent = lim.value + " min"; save(); };
+  lim.onchange = () => openParent();
+  rnd.oninput = () => { S.rounds = +rnd.value; el.querySelector("#pRndV").textContent = rnd.value; save(); };
+  el.querySelectorAll("[data-x]").forEach(b => b.onclick = () => { const x = +b.dataset.x; S.extraMin = x === 0 ? 0 : S.extraMin + x; save(); openParent(); });
+  el.querySelector("#pUp").onchange = e => { S.upper = e.target.checked; save(); };
+  el.querySelector("#pMus").onchange = e => { S.music = e.target.checked; save(); if(S.music) musicStart(); else musicStop(); };
+  el.querySelector("#pVol").oninput = e => { musicVolume(+e.target.value); save(); };
+  el.querySelector("#pReset").onclick = () => { S.usedSec = 0; save(); openParent(); };
+  const clr = el.querySelector("#pClear"); if(clr) clr.onclick = () => { S.stats = {}; save(); openParent(); };
+  el.querySelector("#pExit").onclick = () => {
+    if(nav.length > 1) back();
+    else { nav.length = 0; go(screenLangs); }
+  };
+}
+
+go(screenLangs);
+}
+</script>
+</body>
+</html>
